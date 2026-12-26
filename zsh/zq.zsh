@@ -29,12 +29,22 @@ _zq_cooldown_commit() {  # <dir> <rev>
 }
 
 _zq_update_repo() {  # <dir>
-    git -C $1 fetch --quiet --filter=tree:0
-    local commit=$(_zq_cooldown_commit $1 origin/HEAD) || return
-    [[ $commit == $(git -C $1 rev-parse HEAD) ]] && return
-    git -C $1 checkout -q --detach $commit
-    printf "\e[1m\e[33m${1:h:t}/${1:t}\e[0m\n$commit\n"
-    { for file in $1/**/*.zsh{,-theme}(N.); zcompile $file; } &!
+    # Capture each repository's output while updating in parallel.
+    local log commit ret=0
+    log=$({
+        git -C $1 fetch --filter=tree:0 || return
+        commit=$(_zq_cooldown_commit $1 origin/HEAD) || return
+        [[ $commit == $(git -C $1 rev-parse HEAD) ]] && return
+        git -C $1 checkout --detach $commit || return
+        print -r -- $commit
+        { for file in $1/**/*.zsh{,-theme}(N.); zcompile $file; } &!
+    } 2>&1) || ret=$?
+
+    # Lock only while printing the title and log together.
+    [[ -n $log ]] || return $ret
+    zsystem flock $ZQ_DIR/update || return
+    printf '\e[1;33m%s\e[0m\n%s\n' "${1:h:t}/${1:t}" "$log"
+    return $ret
 }
 
 #==================#
@@ -63,6 +73,7 @@ _zq-plug() {  # <repo> [<dir>|<file>]
 
 _zq-update() {
     mkdir -p $ZQ_DIR && touch $ZQ_DIR/update
+    zmodload zsh/system || return
     autoload -Uz zargs
     zargs -P8 -l1 -r -- $ZQ_DIR/repos/*/*(N/) -- _zq_update_repo
 }
