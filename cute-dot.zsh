@@ -68,6 +68,8 @@ if [[ $OSTYPE == linux* ]] {
     plasma.pf ~/.local/share 'applications/discord.desktop'
 
     containers.pf ~/.config/containers '*'
+    fcitx5.pf     ~/.config/fcitx5     'config|profile'
+    fcitx5.pf     ~/.config/fcitx5     'conf/*.conf'
     fontconfig.pf ~/.config/fontconfig '*'
     mpv.pf        ~/.config/mpv        '*'
     paru.pf       ~/.config/paru       '*'
