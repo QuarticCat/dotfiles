@@ -63,7 +63,6 @@ uv.pf        ~/.config/uv        '*'
 yazi.pf      ~/.config/yazi      '*'
 
 if [[ $OSTYPE == linux* ]] {
-    plasma.pf ~/.config      '*-flags.conf'
     plasma.pf ~/.config      '(konsole|ktrash|kio|kcminput)rc'
     plasma.pf ~/.local/share 'konsole/qc-*.profile'
     plasma.pf ~/.local/share 'applications/discord.desktop'
