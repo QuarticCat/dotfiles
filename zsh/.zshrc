@@ -136,6 +136,17 @@ reboot-to-windows() {
     reboot
 }
 
+ssh() {
+    command ssh "$@"
+    local ret=$? response
+
+    # Leave the alternate screen and soft reset to preserve scrollback.
+    [[ $ret != 0 && -t 0 && -t 1 ]] &&
+    read -rs -t 0.2 -d y $'response?\e[?1049$p' &&
+    [[ $response == *$'\e[?1049;1$' ]] && printf '\e[?1049l\e[!p'
+    return $ret
+}
+
 #==============#
 # Key Bindings #
 #==============#
